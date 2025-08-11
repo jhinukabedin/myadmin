@@ -1,0 +1,11 @@
+# Vendor Directory Security
+
+# Deny all access to this directory
+Order allow,deny
+Deny from all
+
+# Alternative method for newer Apache versions
+<RequireAll>
+    Require all denied
+</RequireAll>
+

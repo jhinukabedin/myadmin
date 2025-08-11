@@ -1,0 +1,57 @@
+CERTIFICATE MANAGEMENT SYSTEM - QUICK INSTALLATION GUIDE
+========================================================
+
+REQUIREMENTS:
+- PHP 7.4+ (with PDO, GD, fileinfo, zip extensions)
+- MySQL 5.7+
+- Apache with mod_rewrite
+- 100MB+ free space
+
+XAMPP INSTALLATION (RECOMMENDED):
+1. Download and install XAMPP from https://www.apachefriends.org/
+2. Start Apache and MySQL services
+3. Extract this ZIP to: C:\xampp\htdocs\certificate_system (Windows) or /opt/lampp/htdocs/certificate_system (Linux/Mac)
+4. Open phpMyAdmin: http://localhost/phpmyadmin
+5. Create database: certificate_management_system
+6. Import database.sql file
+7. Access: http://localhost/certificate_system
+8. Login: superadmin / adminpass
+
+SHARED HOSTING INSTALLATION:
+1. Upload all files to public_html directory
+2. Create MySQL database via hosting control panel
+3. Import database.sql file
+4. Edit includes/config.php with your database details:
+   - DB_HOST (usually localhost)
+   - DB_NAME (your database name)
+   - DB_USER (your database username)
+   - DB_PASS (your database password)
+5. Set directory permissions:
+   - uploads/ (755)
+   - export/ (755)
+   - logs/ (755)
+   - cache/ (755)
+6. Access your domain/subdirectory
+7. Login: superadmin / adminpass
+
+POST-INSTALLATION:
+1. Change default admin password immediately
+2. Test file upload functionality
+3. Test PDF/Word generation
+4. Configure email settings if needed
+5. Add your signature/seal images
+
+TROUBLESHOOTING:
+- Database connection error: Check config.php settings
+- File upload issues: Check directory permissions
+- PDF generation problems: Ensure mPDF library is included
+- Permission denied: Set proper file permissions (755/644)
+
+DEFAULT LOGIN:
+Username: superadmin
+Password: adminpass
+
+IMPORTANT: Change the default password after first login!
+
+For detailed documentation, see README.md file.
+

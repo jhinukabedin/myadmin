@@ -1,0 +1,14 @@
+# Export Directory Security
+
+# Deny all direct access to this directory
+Order allow,deny
+Deny from all
+
+# Alternative method for newer Apache versions
+<RequireAll>
+    Require all denied
+</RequireAll>
+
+# Note: Files in this directory should only be accessed through PHP scripts
+# that verify user authentication and permissions
+
