@@ -11,17 +11,19 @@ $error = "";
 
 // Handle Add Admin
 if (isset($_POST["add_admin"])) {
+    $name = $_POST["name"] ?? "";
     $username = $_POST["username"] ?? "";
     $password = $_POST["password"] ?? "";
     $role = $_POST["role"] ?? "editor";
+    $status = $_POST["status"] ?? "Enable";
 
-    if (empty($username) || empty($password)) {
-        $error = "Username and password cannot be empty.";
+    if (empty($name) || empty($username) || empty($password)) {
+        $error = "Name, username, and password cannot be empty.";
     } else {
         try {
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO admins (username, password, role) VALUES (?, ?, ?)");
-            $stmt->execute([$username, $hashed_password, $role]);
+            $stmt = $pdo->prepare("INSERT INTO admins (name, username, password, role, status) VALUES (?, ?, ?, ?, ?)");
+            $stmt->execute([$name, $username, $hashed_password, $role, $status]);
             $success = "Admin added successfully!";
         } catch (PDOException $e) {
             if ($e->getCode() == 23000) { // Duplicate entry
@@ -50,7 +52,7 @@ if (isset($_GET["delete_id"]) && is_numeric($_GET["delete_id"])) {
 }
 
 // Fetch all admins
-$stmt = $pdo->query("SELECT id, username, role FROM admins ORDER BY id DESC");
+$stmt = $pdo->query("SELECT id, name, username, role, status FROM admins ORDER BY id DESC");
 $admins = $stmt->fetchAll();
 ?>
 <div class="content-wrapper">
@@ -87,23 +89,32 @@ $admins = $stmt->fetchAll();
                         <div class="card-body">
                             <form method="POST">
                                 <div class="row">
-                                    <div class="col-md-4 mb-3">
+                                    <div class="col-md-3 mb-3">
+                                        <label for="name" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="name" name="name" required>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
                                         <label for="username" class="form-label">Username</label>
                                         <input type="text" class="form-control" id="username" name="username" required>
                                     </div>
-                                    <div class="col-md-4 mb-3">
+                                    <div class="col-md-3 mb-3">
                                         <label for="password" class="form-label">Password</label>
                                         <input type="password" class="form-control" id="password" name="password" required>
                                     </div>
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-group">
-                                            <label>User Role</label>
-                                            <select class="form-control id="role" name="role"">
-                                                <option value="editor">Editor</option>
-                                                <option value="admin">Admin</option>
-                                                <option value="super_admin">Super Admin</option>
-                                            </select>
-                                        </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="role" class="form-label">User Role</label>
+                                        <select class="form-control" id="role" name="role">
+                                            <option value="editor">Editor</option>
+                                            <option value="admin">Admin</option>
+                                            <option value="super_admin">Super Admin</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="status" class="form-label">Status</label>
+                                        <select class="form-control" id="status" name="status">
+                                            <option value="Enable">Enable</option>
+                                            <option value="Disable">Disable</option>
+                                        </select>
                                     </div>
                                 </div>
                                 <button type="submit" name="add_admin" class="btn btn-primary float-right">
@@ -123,8 +134,10 @@ $admins = $stmt->fetchAll();
                                     <thead>
                                         <tr>
                                             <th>ID</th>
+                                            <th>Name</th>
                                             <th>Username</th>
                                             <th>Role</th>
+                                            <th>Status</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -132,13 +145,26 @@ $admins = $stmt->fetchAll();
                                         <?php foreach ($admins as $admin): ?>
                                         <tr>
                                             <td><?php echo $admin["id"]; ?></td>
+                                            <td><?php echo htmlspecialchars($admin["name"]); ?></td>
                                             <td><?php echo htmlspecialchars($admin["username"]); ?></td>
                                             <td><?php echo htmlspecialchars(ucwords(str_replace("_", " ", $admin["role"]))); ?></td>
+                                            <td>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" 
+                                                           id="statusSwitch<?php echo $admin["id"]; ?>" 
+                                                           <?php echo $admin["status"] === "Enable" ? "checked" : ""; ?> 
+                                                           onchange="toggleAdminStatus(<?php echo $admin['id']; ?>, this.checked)">
+                                                    <label class="form-check-label" for="statusSwitch<?php echo $admin["id"]; ?>">
+                                                        <?php echo $admin["status"] === "Enable" ? "Enabled" : "Disabled"; ?>
+                                                    </label>
+                                                </div>
+                                            </td>
+
                                             <td>
                                                 <?php if ($admin["id"] != $_SESSION["admin_id"]): ?>
                                                 <a href="?delete_id=<?php echo $admin["id"]; ?>" 
                                                    class="btn btn-danger btn-sm" 
-                                                   onclick="return confirm(\'Are you sure you want to delete this admin?\')">
+                                                   onclick="return confirm('Are you sure you want to delete this admin?')">
                                                     <i class="fas fa-trash"></i> Delete
                                                 </a>
                                                 <?php else: ?>
@@ -159,7 +185,35 @@ $admins = $stmt->fetchAll();
     </section> 
 </div>
 
+<script>
+    function toggleAdminStatus(adminId, isEnabled) {
+        const status = isEnabled ? "Enable" : "Disable";
+        fetch('update_admin_status.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ id: adminId, status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the label text dynamically without reloading
+                const label = document.querySelector(`#statusSwitch${adminId} + label`);
+                label.textContent = isEnabled ? "Enabled" : "Disabled";
+            } else {
+                alert('Failed to update status: ' + data.message);
+                location.reload(); // Reload to revert the checkbox state
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the status.');
+            location.reload(); // Reload to revert the checkbox state
+        });
+    }
+</script>
+
 <?php
 require_once "footer.php";
 ?>
-

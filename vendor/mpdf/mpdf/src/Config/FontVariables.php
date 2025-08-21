@@ -101,6 +101,11 @@ class FontVariables
 					'useOTL' => 0xFF,
 					'useKashida' => 75,
 				],
+				"solaimanlipi" => [/* Bengali */
+					'R' => "SolaimanLipi.ttf",
+					//'B' => "SolaimanLipiBold.ttf",
+					'useOTL' => 0xFF,
+				],
 				"dejavusans" => [
 					'R' => "DejaVuSans.ttf",
 					'B' => "DejaVuSans-Bold.ttf",

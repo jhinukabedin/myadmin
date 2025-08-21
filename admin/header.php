@@ -5,6 +5,8 @@ require_once "../includes/database.php";
 require_once "../includes/security.php";
 
 check_login();
+//$page_title = "Dashboard";
+
 ?>
 
 <!DOCTYPE html>
@@ -13,7 +15,8 @@ check_login();
 <head>
     <meta charset="utF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard</title>
+    <title><?php echo isset($page_title) ? $page_title . " - " . APP_NAME : APP_NAME; ?></title>
+
 
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&amp;display=fallback">
@@ -148,15 +151,15 @@ check_login();
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="pages/layout/top-nav.html" class="nav-link">
+                                    <a href="all_certificates.php" class="nav-link">
                                         <i class="fas fa-users nav-icon"></i>
                                         <p>All Certificates</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="pages/layout/top-nav.html" class="nav-link">
+                                    <a href="manage_template.php" class="nav-link">
                                         <i class="fas fa-users nav-icon"></i>
-                                        <p>Bulk Export</p>
+                                        <p>Manage Certificate Templates</p>
                                     </a>
                                 </li>
                             </ul>

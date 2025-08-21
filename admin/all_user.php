@@ -1,4 +1,5 @@
 <?php
+$page_title = "All Seafarers";
 require_once 'header.php';
 
 
@@ -58,7 +59,7 @@ if (isset($_GET["delete_id"]) && is_numeric($_GET["delete_id"])) {
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                <h1>Add New Seafarer</h1>
+                <h1>Seafarers List</h1>
                 </div>
                     <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -66,7 +67,7 @@ if (isset($_GET["delete_id"]) && is_numeric($_GET["delete_id"])) {
                             <i class="fas fa-home mr-1 mr-2"></i>Home
                         </a>
                         <a href="add_user.php" class="btn btn-outline-primary">
-                            <i class="fas fa-arrow-left mr-1"></i>Add New Seafarer
+                            <i class="fas fa-plus mr-1"></i>Add New Seafarer
                         </a>
                     </ol>
                 </div>
@@ -97,20 +98,24 @@ if (isset($_GET["delete_id"]) && is_numeric($_GET["delete_id"])) {
                             <table id="recent_certificate" class="table table-bordered table-striped">
                                 <thead>
                                         <tr>
-                                            <th>Certificate No</th>
-                                            <th>User</th>
-                                            <th>Type</th>
-                                            <th>Issue Date</th>
+                                            <th>Photo</th>
+                                            <th>Name</th>
+                                            <th>DOB</th>
+                                            <th>COP Number</th>
+                                            <th>CDC Number</th>
+                                            <th>Status</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <?php foreach ($users as $user): ?>
                                         <tr>
+                                            <td><img class="profile-img-table img-fluid img-circle" src="/uploads/photos/<?php echo htmlspecialchars($user['photo']); ?>"</td>
                                             <td><?php echo htmlspecialchars($user['full_name']); ?></td>
-                                            <td><?php echo htmlspecialchars($user['user_name']); ?></td>
-                                            <td><?php echo htmlspecialchars($user['certificate_type']); ?></td>
-                                            <td><?php echo date('d-m-Y', strtotime($user['date_of_issue'])); ?></td>
+                                            <td><?php echo htmlspecialchars($user['dob']); ?></td>
+                                            <td><?php echo htmlspecialchars($user['cop_number']); ?></td>
+                                            <td><?php echo htmlspecialchars($user['cdc_number']); ?></td>
+                                            <td><?php echo htmlspecialchars($user['status']); ?></td>
                                             <td>
                                                 <a href="view_user.php?id=<?php echo $user['id']; ?>" 
                                                    class="btn btn-sm btn-info">

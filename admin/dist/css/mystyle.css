@@ -20,3 +20,10 @@
     object-fit: cover;
     cursor: pointer;
 }
+
+.profile-img-table {
+    border: 1px solid #006ad5;
+    margin: 0 auto;
+    padding: 2px;
+    width: 40px;
+}

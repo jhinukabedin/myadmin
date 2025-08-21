@@ -1,5 +1,7 @@
 <?php
 require_once 'header.php';
+define('BASE_URL', '/admin/'); // বেস URL ডাইনামিক করার জন্য
+
 //Get statistics
 $stmt = $pdo->query("SELECT COUNT(*) as total_users FROM users");
 $total_users = $stmt->fetch()['total_users'];
@@ -11,9 +13,21 @@ $stmt = $pdo->query("SELECT COUNT(*) as total_admins FROM admins");
 $total_admins = $stmt->fetch()['total_admins'];
 
 // Get recent certificates
-$stmt = $pdo->query("SELECT c.*, u.full_name as user_name FROM certificates c 
-                     LEFT JOIN users u ON c.user_id = u.id 
-                     ORDER BY c.created_at DESC LIMIT 5");
+$stmt = $pdo->query("SELECT 
+    c.*, -- certificates table এর সব কলাম
+    ct.template_name,
+    ct.default_certificate_title_en,
+    ct.default_course_title_en,
+    ct.default_regulation_ref_en,
+    u.full_name,
+    u.passport_number,
+    u.dob,
+    u.rank,
+    u.nationality,
+    u.email
+FROM certificates c
+LEFT JOIN certificate_templates ct ON c.template_id = ct.id
+LEFT JOIN users u ON c.user_id = u.id ORDER BY c.created_at DESC LIMIT 7");
 $recent_certificates = $stmt->fetchAll();
 
 ?>
@@ -28,7 +42,7 @@ $recent_certificates = $stmt->fetchAll();
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="dashboard.php">Home</a></li>
+                        <li class="breadcrumb-item"><a href="<?php echo BASE_URL; ?>dashboard.php">Home</a></li>
                         <li class="breadcrumb-item active">Dashboard</li>
                     </ol>
                 </div>
@@ -87,26 +101,26 @@ $recent_certificates = $stmt->fetchAll();
                         <div class="card-body pad table-responsive">
                             <div class="row">
                                 <div class="col-12 col-sm-6 col-md-3">
-                                    <a class="btn btn-app bg-primary btn-block">
+                                    <a class="btn btn-app bg-primary btn-block" href="<?php echo BASE_URL; ?>add_user.php">
                                         <i class="fas fa-user-plus"></i> Add New User
                                     </a>
                                 </div>
 
                                 <div class="col-12 col-sm-6 col-md-3">
-                                    <a class="btn btn-app bg-success btn-block">
+                                    <a class="btn btn-app bg-success btn-block" href="<?php echo BASE_URL; ?>add_certificate.php">
                                         <i class="fas fa-certificate"></i> Add Certificate
                                     </a>
                                 </div>
 
                                 <div class="col-12 col-sm-6 col-md-3">
-                                    <a class="btn btn-app bg-info btn-block">
+                                    <a class="btn btn-app bg-info btn-block" href="<?php echo BASE_URL; ?>bulk_export.php">
                                         <i class="fas fa-download"></i> Bulk Export
                                     </a>
                                 </div>
 
                                 <div class="clearfix hidden-md-up"></div>
                                 <div class="col-12 col-sm-6 col-md-3">
-                                    <a class="btn btn-app bg-warning btn-block">
+                                    <a class="btn btn-app bg-warning btn-block" href="<?php echo BASE_URL; ?>manage_admins.php">
                                         <i class="fas fa-user-shield"></i> Manage Admins
                                     </a>
                                 </div>
@@ -125,7 +139,7 @@ $recent_certificates = $stmt->fetchAll();
                                 Recent Certificates
                             </h3>
                             <div class="card-tools">
-                                <a href="/manage_certificates.php" class="btn btn-outline-primary btn-sm">
+                                <a href="<?php echo BASE_URL; ?>all_certificates.php" class="btn btn-outline-primary btn-sm">
                                     View All Certificates
                                 </a>
                             </div>
@@ -133,30 +147,54 @@ $recent_certificates = $stmt->fetchAll();
                         <div class="card-body pad table-responsive">
                             <table id="recent_certificate" class="table table-bordered table-striped">
                                 <thead>
-                                        <tr>
-                                            <th>Certificate No</th>
-                                            <th>User</th>
-                                            <th>Type</th>
-                                            <th>Issue Date</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($recent_certificates as $cert): ?>
-                                        <tr>
-                                            <td><?php echo htmlspecialchars($cert['certificate_no']); ?></td>
-                                            <td><?php echo htmlspecialchars($cert['user_name']); ?></td>
-                                            <td><?php echo htmlspecialchars($cert['certificate_type']); ?></td>
-                                            <td><?php echo date('d-m-Y', strtotime($cert['date_of_issue'])); ?></td>
-                                            <td>
-                                                <a href="view_certificate.php?id=<?php echo $cert['id']; ?>" 
-                                                   class="btn btn-sm btn-outline-primary">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cert. No</th>
+                                        <th>Name</th>
+                                        <th>Course Name</th>
+                                        <th>Cert. No</th>
+                                        <th>Issue Date</th>
+                                        <th>Valid Till</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($recent_certificates as $cert): ?>
+                                    <tr>
+                                        <td><?php echo htmlspecialchars($cert['id']); ?></td>
+                                        <td><?php echo htmlspecialchars($cert['certificate_no']); ?></td>
+                                        <td><?php echo htmlspecialchars($cert['full_name']); ?></td>
+                                        <td><?php echo htmlspecialchars($cert['template_name']); ?></td>
+                                        <td><?php echo htmlspecialchars($cert['date_of_issue']); ?></td>
+                                        <td><?php echo htmlspecialchars($cert['date_of_issue']); ?></td>
+                                        <td><?php echo htmlspecialchars($cert['valid_till']); ?></td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="view_user.php?id=<?php echo $cert['user_id']; ?>" 
+                                                class="btn btn-info btn-sm" title="View User">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                            </td>
-                                        </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
+                                                <a href="../certificates/export_pdf.php?id=<?php echo $cert['id']; ?>" 
+                                                class="btn btn-danger btn-sm" target="_bnalk" title="Download PDF">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                </a>
+                                                <a href="../certificates/export_word.php?id=<?php echo $cert['id']; ?>" 
+                                                class="btn btn-primary btn-sm" title="Download Word">
+                                                    <i class="fas fa-file-word"></i>
+                                                </a>
+                                                <a href="../certificates/export_image.php?id=<?php echo $cert['id']; ?>" 
+                                                class="btn btn-success btn-sm" title="Download Image">
+                                                    <i class="fas fa-file-image"></i>
+                                                </a>
+                                                <a href="edit_certificate.php?id=<?php echo $cert['id']; ?>" 
+                                                class="btn btn-warning btn-sm" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
                             </table>                           
                         </div>
                     </div>
@@ -195,4 +233,3 @@ $recent_certificates = $stmt->fetchAll();
 <?php
 require_once 'footer.php';
 ?>
-

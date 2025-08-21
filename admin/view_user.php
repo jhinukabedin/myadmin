@@ -2,6 +2,7 @@
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
+$page_title = "View Sefarer Profile";
 
 require_once "header.php";
 
@@ -25,6 +26,7 @@ if (!$user) {
 $stmt = $pdo->prepare("SELECT 
     c.id,
     c.user_id,
+    c.application_id,
     c.certificate_no,
     c.date_of_issue,
     c.course_duration_from,
@@ -32,11 +34,8 @@ $stmt = $pdo->prepare("SELECT
     c.institute_name,
     c.valid_till,
     c.revalidation_date,
-    c.place_of_issue,
-    c.course_title,
-    c.course_title_bn,
+    c.limitations,
     ct.template_name,
-    ct.certificate_type,
     ct.default_certificate_title_en,
     ct.default_certificate_title_bn,
     ct.default_course_title_en,
@@ -44,15 +43,11 @@ $stmt = $pdo->prepare("SELECT
     ct.default_regulation_ref_en,
     ct.default_regulation_ref_bn,
     ct.default_imo_model_course,
-    ct.issuing_authority_en,
-    ct.issuing_authority_bn,
-    ct.place_of_issue_en,
-    ct.place_of_issue_bn,
-    ct.bn_intro_para,
-    ct.en_intro_para
+    ct.en_intro_para,
+    ct.bn_intro_para
 FROM certificates c
 LEFT JOIN certificate_templates ct ON c.template_id = ct.id
-WHERE c.id = ? ORDER BY c.created_at DESC");
+WHERE c.user_id = ? ORDER BY c.created_at DESC");
 $stmt->execute([$user_id]);
 $certificates = $stmt->fetchAll();
 ?>
@@ -96,7 +91,7 @@ $certificates = $stmt->fetchAll();
                                 <i class="fas fa-edit mr-2"></i>Edit Profile
                             </a>
 
-                            <a href="add_.php?id=<?php echo $user_id; ?>" class="btn btn-success w-100">
+                            <a href="add_certificate.php?uid=<?php echo $user_id; ?>" class="btn btn-success w-100">
                                 <i class="fas fa-plus mr-2"></i>Add Certificate
                             </a>
 
@@ -212,16 +207,13 @@ $certificates = $stmt->fetchAll();
                             <h5 class="mb-0">
                                 <i class="fas fa-certificate me-2"></i>Certificates (<?php echo count($certificates); ?>)
                             </h5>
-                            <a href="manage_certificates.php?user_id=<?php echo $user["id"]; ?>" class="btn btn-success btn-sm">
-                                <i class="fas fa-plus me-1"></i>Add Certificate
-                            </a>
                         </div>
                         <div class="card-body">
                             <?php if (empty($certificates)): ?>
                                 <div class="text-center py-4">
                                     <i class="fas fa-certificate fa-3x text-muted mb-3"></i>
                                     <p class="text-muted">No certificates found for this user.</p>
-                                        <a href="manage_certificates.php?user_id=<?php echo $user["id"]; ?>" class="btn btn-success">
+                                        <a href="add_certificate.php?user_id=<?php echo $user["id"]; ?>" class="btn btn-success">
                                             <i class="fas fa-plus me-2"></i>Add Certificate
                                         </a>
                                 </div>
@@ -231,8 +223,8 @@ $certificates = $stmt->fetchAll();
                                         <thead>
                                             <tr>
                                                 <th>Certificate No</th>
-                                                <th>Type</th>
-                                                <th>Template</th>
+                                                <th>Course Title</th>
+                                                <th>Certificate Name</th>
                                                 <th>Issue Date</th>
                                                 <th>Valid Till</th>
                                                 <th>Actions</th>
@@ -242,8 +234,8 @@ $certificates = $stmt->fetchAll();
                                             <?php foreach ($certificates as $cert): ?>
                                             <tr>
                                                 <td><?php echo htmlspecialchars($cert['certificate_no']); ?></td>
-                                                <td><?php echo htmlspecialchars($cert['certificate_type']); ?></td>
                                                 <td><?php echo htmlspecialchars($cert['template_name']); ?></td>
+                                                <td><?php echo htmlspecialchars($cert['default_certificate_title_en']); ?></td>
                                                 <td><?php echo date('d-m-Y', strtotime($cert['date_of_issue'])); ?></td>
                                                 <td><?php echo date('d-m-Y', strtotime($cert['valid_till'])); ?></td>
                                                 <td>

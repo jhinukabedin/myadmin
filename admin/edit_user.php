@@ -106,27 +106,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 $pdo->prepare("DELETE FROM voyages WHERE user_id = ?")->execute([$id]);
 
-$shipnames     = $_POST['shipname']     ?? [];
-$capacities    = $_POST['capacity']     ?? [];
-$imo_numbers   = $_POST['imo_number']   ?? [];
-$date_of_engs  = $_POST['date_of_eng']  ?? [];
-$date_of_diss  = $_POST['date_of_dis']  ?? [];
+$shipNames     = $_POST['ship_name']     ?? [];
+$capacities    = $_POST['capacity']      ?? [];
+$imoNumbers    = $_POST['imo_number']    ?? [];
+$dateOfEngs    = $_POST['date_of_eng']   ?? [];
+$dateOfDiss    = $_POST['date_of_dis']   ?? [];
 
 $ins = $pdo->prepare("INSERT INTO voyages (user_id, shipname, capacity, imo_number, date_of_eng, date_of_dis)
                       VALUES (?, ?, ?, ?, ?, ?)");
 
-$rows = max(count($shipnames), count($capacities), count($imo_numbers), count($date_of_engs), count($date_of_diss));
+$rows = max(count($shipNames), count($capacities), count($imoNumbers), count($dateOfEngs), count($dateOfDiss));
 
 for ($i = 0; $i < $rows; $i++) {
-    $shipname   = sanitize_input($shipnames[$i]    ?? '');
+    $shipName   = sanitize_input($shipNames[$i]    ?? '');
     $capacity   = sanitize_input($capacities[$i]   ?? '');
-    $imo_number = sanitize_input($imo_numbers[$i]  ?? '');
-    $date_eng   = sanitize_input($date_of_engs[$i] ?? '');
-    $date_dis   = sanitize_input($date_of_diss[$i] ?? '');
+    $imoNumber  = sanitize_input($imoNumbers[$i]   ?? '');
+    $dateEng    = sanitize_input($dateOfEngs[$i]   ?? '');
+    $dateDis    = sanitize_input($dateOfDiss[$i]   ?? '');
 
-    // ন্যূনতম ভ্যালিডেশন
-    if ($shipname !== '' && $date_eng !== '' && $date_dis !== '') {
-        $ins->execute([$id, $shipname, $capacity, $imo_number, $date_eng, $date_dis]);
+    // Minimum validation
+    if ($shipName !== '' && $dateEng !== '' && $dateDis !== '') {
+        $ins->execute([$id, $shipName, $capacity, $imoNumber, $dateEng, $dateDis]);
     }
 }
 
@@ -315,7 +315,7 @@ for ($i = 0; $i < $rows; $i++) {
         <div class="col-md-3">
           <div class="form-group">
             <label>Ship Name</label>
-            <input type="text" class="form-control" name="shipname[]" value="<?= htmlspecialchars($v['shipname']) ?>" placeholder="Ship Name">
+            <input type="text" class="form-control" name="ship_name[]" value="<?= htmlspecialchars($v['shipname']) ?>" placeholder="Ship Name">
           </div>
         </div>
         <div class="col-md-2">
@@ -361,7 +361,7 @@ for ($i = 0; $i < $rows; $i++) {
       </div>
     <?php endforeach; ?>
   <?php else: ?>
-    <!-- কোনো রেকর্ড না থাকলে একটা খালি রো, শুধু Add থাকবে -->
+    <!-- If no records exist, show an empty row with only Add -->
     <div class="endorsement row mb-3">
       <div class="col-md-3">
         <div class="form-group">
@@ -443,7 +443,7 @@ for ($i = 0; $i < $rows; $i++) {
     document.getElementById(inputId).click();
   }
 
-  // ফর্ম রিসেট হলে দুইটা ছবি রিসেট করো
+  // Reset both images when the form is reset
   document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('quickForm');
     form.addEventListener('reset', function () {

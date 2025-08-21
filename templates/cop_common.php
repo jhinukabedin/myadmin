@@ -1,49 +1,15 @@
 <?php
 require_once __DIR__ . '/../vendor/autoload.php'; // mPDF autoload
-//require_once __DIR__ . '/../vendor/mpdf/mpdf/ttfonts/SolaimanLipi.ttf'; // mPDF autoload
 
-// // Bengali font setup - SolaimanLipi
-// $defaultConfig = (new \Mpdf\Config\ConfigVariables())->getDefaults();
-// $fontDirs = $defaultConfig['fontDir'];
-
-// $defaultFontConfig = (new \Mpdf\Config\FontVariables())->getDefaults();
-// $fontData = $defaultFontConfig['fontdata'] + [
-//     'solaimanlipi' => [
-//         'R' => 'SolaimanLipi.ttf', // Regular
-//         'B' => 'SolaimanLipi.ttf', // Bold same
-//     ],
-//     'kalpurush' => [
-//         'R' => 'Bangla.ttf', // Regular
-//         'B' => 'Bangla.ttf', // Bold same
-//     ]
-// ];
-
-
-
-// Bengali font setup - SolaimanLipi & Kalpurush
-// $defaultConfig = (new \Mpdf\Config\ConfigVariables())->getDefaults();
-// $fontDirs = $defaultConfig['fontDir'];
-
-// $defaultFontConfig = (new \Mpdf\Config\FontVariables())->getDefaults();
-// $fontData = $defaultFontConfig['fontdata'] + [
-//     'solaimanlipi' => [
-//         'R' => 'SolaimanLipi.ttf',
-//         'B' => 'SolaimanLipi.ttf',
-//     ],
-//     'kalpurush' => [
-//         'R' => 'Bangla.ttf',
-//         'B' => 'Bangla.ttf',
-//     ]
-// ];
 $mpdf = new \Mpdf\Mpdf([
     'default_font' => 'solaimanlipi'
 ]);
 
-$mpdf->AddFontDirectory(__DIR__ . '/fonts');
+$mpdf->AddFontDirectory(__DIR__ . './../fonts');
 
 $mpdf->fontdata['solaimanlipi'] = [
     'R' => 'SolaimanLipi.ttf',    // Regular
-    'B' => 'SolaimanLipi.ttf',    // Bold (same file হলে একই দিন)
+    //'B' => 'SolaimanLipi.ttf',    // Bold (same file হলে একই দিন)
 ];
 
 $mpdf->SetFont('solaimanlipi', '', 14);
@@ -51,17 +17,17 @@ $mpdf->SetFont('solaimanlipi', '', 14);
 
 
 
-// $mpdf = new \Mpdf\Mpdf([
-//     'mode' => 'utf-8',
-//     'format' => 'A4',
-//     'fontDir' => array_merge($fontDirs, [__DIR__ . '/fonts']),
-//     'fontdata' => $fontData,
-//     'default_font' => 'solaimanlipi',
-//     'margin_left' => 15,
-//     'margin_right' => 15,
-//     'margin_top' => 55,
-//     'margin_bottom' => 15
-// ]);
+$mpdf = new \Mpdf\Mpdf([
+    'mode' => 'utf-8',
+    'format' => 'A4',
+    'fontDir' => array_merge($fontDirs, [__DIR__ . '/../fonts']),
+    'fontdata' => $fontData,
+    'default_font' => 'solaimanlipi',
+    'margin_left' => 15,
+    'margin_right' => 15,
+    'margin_top' => 55,
+    'margin_bottom' => 15
+]);
 
 // Language & font auto detection
 $mpdf->autoScriptToLang = true;

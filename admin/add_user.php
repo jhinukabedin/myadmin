@@ -1,5 +1,6 @@
 <?php 
 // Start session and include necessary files
+$page_title = "Add New Seafarer";
 require_once 'header.php';
 
 
